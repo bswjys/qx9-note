@@ -13,10 +13,11 @@
 | --- | --- |
 | `index.html` | 앱 전체(화면·문항 데이터·암송·기록 백업) 한 파일 |
 | `manifest.webmanifest` | 홈 화면 앱 이름·아이콘·색 |
-| `sw.js` | 오프라인 캐시(`qx-v1`) |
+| `sw.js` | 오프라인 캐시(`qx-v3`) |
 | `icon-180.png` · `icon-192.png` · `icon-512.png` · `icon-1024.png` | 홈 화면 아이콘(꽉 찬 사각형) |
 | `robots.txt` | 검색엔진 수집 차단 |
 | `make_icons.py` | 아이콘 PNG를 다시 만드는 스크립트 |
+| `sync_app.py` | 장신대 모의고사 빌드(`downloads/장신대_신대원_성경모의고사.html`)를 이 앱의 `index.html` 로 옮기는 스크립트 — 중립 명칭·noindex 머리말·아이폰 화면 고정·서비스워커를 다시 붙이고 캐시 판을 올린다 |
 
 ## 아이콘 다시 만들기
 
@@ -28,3 +29,15 @@ python3 make_icons.py
 
 - 이 앱은 개인 학습용이며 검색에 노출되지 않도록 `robots.txt` 와 `noindex` 메타를 넣었다.
 - 기록은 기기(브라우저)마다 따로 저장된다. 기기를 바꾸거나 저장소를 지울 때는 미리 백업해 두고 새 화면에서 불러오면 된다.
+
+## 새 빌드 반영하기
+
+모의고사 데이터를 고쳐 `downloads/장신대_신대원_성경모의고사.html` 를 다시 만들었으면,
+
+```bash
+python3 sync_app.py      # index.html 갱신 + sw.js 캐시 판 올림
+git add -A && git commit -m "..." && git push
+```
+
+`sync_app.py` 는 옮긴 뒤 `장신대`·`신대원` 문자열이 남아 있으면 멈춘다(검색 노출 방지).
+문항 수는 앱이 빌드물의 `META` 값을 그대로 쓰므로 따로 손대지 않는다.

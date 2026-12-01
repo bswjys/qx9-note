@@ -3,7 +3,7 @@
  * - 열 때는 네트워크 우선 → 새 판이 있으면 받아 두고, 비행기 모드·오프라인이면 캐시로 연다.
  * - 아이콘·manifest·robots 는 캐시 우선.
  */
-const CACHE = 'qx-v2';
+const CACHE = 'qx-v3';
 const ASSETS = [
   './',
   './index.html',
