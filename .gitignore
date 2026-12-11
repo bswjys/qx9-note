@@ -3,3 +3,5 @@ app.src.html
 .vault_key
 __pycache__/
 .DS_Store
+app.src.html.bbbak
+app.src.*.bak
