@@ -1,0 +1,5 @@
+# 평문 앱·비밀번호는 절대 커밋하지 않는다
+app.src.html
+.vault_key
+__pycache__/
+.DS_Store

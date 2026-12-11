@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f4f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1119" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<meta name="apple-mobile-web-app-title" content="QX 노트">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>QX 노트</title>
+<!-- 잠금 화면 — app.enc.json(암호문)을 비밀번호로 풀기 전에는 문제·암송이 화면에도, 소스에도 없다 -->
+<style id="lockStyle">
+  :root{
+    --lk-bg:#f2f4f8; --lk-card:#ffffff; --lk-soft:#f7f9fc;
+    --lk-ink:#111827; --lk-ink2:#4b5563; --lk-muted:#6b7280; --lk-line:#e3e8f0;
+    --lk-brand:#2b4ab5; --lk-brand-soft:#eef2ff; --lk-bad:#b02a20;
+    --lk-shadow:0 18px 44px rgba(16,24,40,.10), 0 2px 6px rgba(16,24,40,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --lk-bg:#0d1119; --lk-card:#151b26; --lk-soft:#1b2331;
+      --lk-ink:#e9edf5; --lk-ink2:#cdd5e2; --lk-muted:#94a2b8; --lk-line:#26303f;
+      --lk-brand:#8aa4ff; --lk-brand-soft:#1b2540; --lk-bad:#ff9b92;
+      --lk-shadow:none;
+    }
+  }
+  *,*::before,*::after{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ overflow-x:clip; overscroll-behavior-y:contain; -webkit-text-size-adjust:100%; }
+  body.locked{
+    margin:0; min-height:100vh; min-height:100dvh;
+    display:flex; align-items:center; justify-content:center;
+    padding:calc(22px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom));
+    background:var(--lk-bg); color:var(--lk-ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;
+    font-size:16px; line-height:1.6; letter-spacing:-0.1px;
+    -webkit-font-smoothing:antialiased; touch-action:manipulation;
+  }
+  #lockWrap{ width:100%; max-width:380px; }
+  .lcard{
+    background:var(--lk-card); border:1px solid var(--lk-line); border-radius:24px;
+    box-shadow:var(--lk-shadow); padding:26px 22px 20px; text-align:center;
+    animation:lIn .32s cubic-bezier(.22,.61,.36,1) both;
+  }
+  @keyframes lIn{ from{ opacity:0; transform:translateY(10px) scale(.985); } to{ opacity:1; transform:none; } }
+  .licon{
+    width:84px; height:84px; border-radius:24px; display:block; margin:0 auto 14px;
+    background:var(--lk-brand-soft); box-shadow:0 10px 22px rgba(43,74,181,.16);
+  }
+  @media (prefers-color-scheme: dark){ .licon{ box-shadow:none; border:1px solid var(--lk-line); } }
+  .lkicker{ margin:0; font-size:10px; font-weight:800; letter-spacing:.18em; color:var(--lk-brand); opacity:.85; }
+  .ltitle{ margin:5px 0 0; font-size:22px; font-weight:800; letter-spacing:-0.5px; }
+  .lsub{ margin:7px 0 0; font-size:13.5px; font-weight:600; color:var(--lk-ink2); }
+  .lform{ margin-top:20px; display:grid; gap:10px; text-align:left; }
+  .linput{
+    width:100%; height:52px; padding:0 16px; font-size:16px;               /* iOS: 16px 이상이어야 자동 확대가 없다 */
+    color:var(--lk-ink); background:var(--lk-soft);
+    border:1px solid var(--lk-line); border-radius:15px;
+    -webkit-appearance:none; appearance:none;
+  }
+  .linput::placeholder{ color:var(--lk-muted); }
+  .linput:focus{
+    outline:none; background:var(--lk-card); border-color:var(--lk-brand);
+    box-shadow:0 0 0 4px rgba(43,74,181,.12);
+  }
+  .linput[readonly]{ opacity:.7; }
+  .lopen{
+    width:100%; height:52px; border:0; border-radius:15px;
+    background:var(--lk-brand); color:#ffffff;
+    font-family:inherit; font-size:16px; font-weight:800; letter-spacing:-0.2px;
+    box-shadow:0 8px 20px rgba(43,74,181,.22);
+    transition:transform .15s ease, opacity .15s ease;
+  }
+  .lopen:active{ transform:scale(.985); }
+  .lopen[disabled]{ opacity:.65; }
+  .lerror{
+    margin:0; font-size:13px; font-weight:700; line-height:1.5;
+    color:var(--lk-bad); text-align:center;
+  }
+  .lnote{
+    margin:14px 0 0; font-size:11.5px; line-height:1.6; color:var(--lk-muted);
+  }
+  .lcard.shake{ animation:lShake .34s ease; }
+  @keyframes lShake{ 0%,100%{ transform:none; } 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
+</style>
+</head>
+<body class="locked">
+
+<div id="lockWrap">
+  <div class="lcard" id="lockCard">
+    <img class="licon" src="icon-180.png" alt="QX 노트 아이콘" width="84" height="84">
+    <p class="lkicker">QX NOTE</p>
+    <h1 class="ltitle">QX 노트</h1>
+    <p class="lsub">비밀번호를 입력하면 문제를 열어요</p>
+    <form class="lform" id="lockForm" novalidate>
+      <input class="linput" id="lockPass" type="password" name="password"
+             placeholder="비밀번호" autocomplete="current-password" enterkeyhint="go"
+             aria-label="비밀번호" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button class="lopen" id="lockSubmit" type="submit">열기</button>
+      <p class="lerror" id="lockError" role="alert" hidden></p>
+    </form>
+    <p class="lnote">🔒 문제·암송·기록은 AES-256-GCM으로 잠겨 있어요.<br>비밀번호는 이 기기 밖으로 나가지 않아요.</p>
+  </div>
+</div>
+
+<noscript><p style="padding:20px;text-align:center">이 앱은 자바스크립트가 필요합니다.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  var ENC_URL = './app.enc.json';
+  var DEFAULT_ITER = 300000;
+
+  var wrapEl = document.getElementById('lockWrap');
+  var cardEl = document.getElementById('lockCard');
+  var formEl = document.getElementById('lockForm');
+  var passEl = document.getElementById('lockPass');
+  var submitEl = document.getElementById('lockSubmit');
+  var errorEl = document.getElementById('lockError');
+  var envelope = null;
+  var busy = false;
+
+  /* ---------- 암호 풀기 (WebCrypto) ---------- */
+  function b64ToBytes(b64) {
+    var bin = atob(String(b64 || ''));
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function fetchEnvelope() {
+    if (envelope) return Promise.resolve(envelope);
+    return fetch(ENC_URL, { cache: 'no-cache', credentials: 'same-origin' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (env) {
+        envelope = env;
+        return env;
+      });
+  }
+
+  function decryptBytes(env, password) {
+    if (!env || Number(env.v) !== 1 || env.alg !== 'AES-256-GCM' || !env.salt || !env.iv || !env.ct) {
+      return Promise.reject(new Error('bad-envelope'));
+    }
+    var subtle = window.crypto && window.crypto.subtle;
+    if (!subtle) return Promise.reject(new Error('no-webcrypto'));
+    var encoded = new TextEncoder().encode(password);
+    var iterations = Number(env.iter) || DEFAULT_ITER;
+    return subtle.importKey('raw', encoded, { name: 'PBKDF2' }, false, ['deriveKey'])
+      .then(function (base) {
+        return subtle.deriveKey(
+          { name: 'PBKDF2', salt: b64ToBytes(env.salt), iterations: iterations, hash: 'SHA-256' },
+          base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      })
+      .then(function (key) {
+        return subtle.decrypt(
+          { name: 'AES-GCM', iv: b64ToBytes(env.iv), tagLength: 128 },
+          key, b64ToBytes(env.ct));
+      })
+      .then(function (buf) { return new Uint8Array(buf); });
+  }
+
+  function toText(bytes, env) {
+    if (env.z === 'gzip') {
+      if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('no-unzip'));
+      var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Response(stream).text();
+    }
+    return Promise.resolve(new TextDecoder().decode(bytes));
+  }
+
+  /* ---------- 복호화한 앱을 화면에 붙이기 ----------
+     같은 주소·같은 경로라 localStorage 진도가 그대로 살아 있다.
+     머리의 <style>·<title>부터 붙이고, 잠금 화면을 지운 뒤 본문을 순서대로 넣는다.
+     본문의 <script>는 새 노드로 다시 만들어 붙여야 실행된다(앱 로직 + 서비스워커 등록). */
+  function mount(html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var i, node, attr;
+
+    var styles = doc.head.querySelectorAll('style');
+    for (i = 0; i < styles.length; i++) {
+      document.head.appendChild(document.importNode(styles[i], true));
+    }
+    if (doc.title) document.title = doc.title;
+
+    document.body.classList.remove('locked');
+    if (wrapEl && wrapEl.parentNode) wrapEl.parentNode.removeChild(wrapEl);
+    var lockStyle = document.getElementById('lockStyle');
+    if (lockStyle && lockStyle.parentNode) lockStyle.parentNode.removeChild(lockStyle);
+
+    var children = doc.body.childNodes;
+    for (i = 0; i < children.length; i++) {
+      node = children[i];
+      if (node.nodeType === 1 && node.tagName === 'SCRIPT') {
+        var s = document.createElement('script');
+        for (var a = 0; a < node.attributes.length; a++) {
+          attr = node.attributes[a];
+          if (attr.name && attr.name !== 'src') s.setAttribute(attr.name, attr.value);
+        }
+        s.text = node.textContent;
+        document.body.appendChild(s);          /* 붙이는 순간 실행된다 */
+      } else if (node.nodeType === 1 && node.tagName === 'NOSCRIPT') {
+        /* 잠금 화면에 이미 안내가 있다 */
+      } else {
+        document.body.appendChild(document.importNode(node, true));
+      }
+    }
+  }
+
+  /* ---------- 잠금 화면 상태 ---------- */
+  function setError(message) {
+    if (!message) { errorEl.textContent = ''; errorEl.hidden = true; return; }
+    errorEl.textContent = message;
+    errorEl.hidden = false;
+  }
+
+  function shake() {
+    if (!cardEl) return;
+    cardEl.classList.remove('shake');
+    void cardEl.offsetWidth;
+    cardEl.classList.add('shake');
+    window.setTimeout(function () { cardEl.classList.remove('shake'); }, 420);
+  }
+
+  function setBusy(on, label) {
+    busy = !!on;
+    passEl.readOnly = !!on;
+    submitEl.disabled = !!on;
+    submitEl.textContent = on ? (label || '여는 중…') : '열기';
+  }
+
+  function describe(err) {
+    var msg = String((err && err.message) || err || '');
+    if (/^HTTP\b|Failed to fetch|NetworkError|Load failed|network/i.test(msg)) {
+      return '앱 파일을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.';
+    }
+    if (/no-unzip/.test(msg)) {
+      return '이 브라우저에서는 열 수 없어요. 사파리·크롬을 최신 버전으로 업데이트해 주세요.';
+    }
+    if (/no-webcrypto/.test(msg)) {
+      return '보안 연결(https)에서만 열 수 있어요.';
+    }
+    if (/bad-envelope/.test(msg)) {
+      return '앱 파일이 손상되었어요. 잠시 뒤 다시 시도해 주세요.';
+    }
+    return '비밀번호가 맞지 않아요.';
+  }
+
+  function submit() {
+    if (busy) return;
+    var password = passEl.value;
+    if (!password) {
+      setError('비밀번호를 입력해 주세요.');
+      passEl.focus();
+      return;
+    }
+    setError('');
+    setBusy(true, '여는 중…');
+
+    fetchEnvelope()
+      .then(function (env) {
+        return decryptBytes(env, password).then(function (bytes) {
+          return toText(bytes, env);
+        });
+      })
+      .then(function (html) {
+        mount(html);
+      })
+      .catch(function (err) {
+        setBusy(false);
+        var message = describe(err);
+        setError(message);
+        if (message.indexOf('비밀번호가 맞지') === 0) {
+          shake();
+          try { passEl.select(); } catch (e) { /* 일부 브라우저는 비밀번호 칸 선택을 막는다 */ }
+        }
+      });
+  }
+
+  formEl.addEventListener('submit', function (event) {
+    event.preventDefault();
+    submit();
+  });
+  passEl.addEventListener('input', function () { if (!errorEl.hidden) setError(''); });
+
+  /* ---------- 홈 화면 앱(PWA) — 잠금 화면에서도 서비스워커를 걸어 둔다 ---------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
