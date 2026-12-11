@@ -5,7 +5,7 @@
  *   비행기 모드·오프라인이면 캐시로 연다.
  * - 아이콘·manifest·robots 는 캐시 우선.
  */
-const CACHE = 'qx-v9';
+const CACHE = 'qx-v10';
 const ASSETS = [
   './',
   './index.html',
